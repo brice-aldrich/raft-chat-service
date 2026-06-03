@@ -112,5 +112,9 @@ func main() {
 		logger.Error("HTTP server shutdown error", zap.Error(err))
 	}
 
+	if err := dbConn.Close(); err != nil {
+		logger.Error("Failed to close database connection", zap.Error(err))
+	}
+
 	logger.Info("Servers stopped")
 }
