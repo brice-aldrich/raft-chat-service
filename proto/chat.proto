@@ -1,0 +1,160 @@
+syntax = "proto3";
+
+package chat;
+
+option go_package = "backend/gen/v1/grpc/chat";
+
+import "google/protobuf/timestamp.proto";
+import "google/api/annotations.proto";
+import "gnostic/openapi/v3/annotations.proto";
+
+// Chat is the gRPC service definition for the chat service.
+service Chat {
+    // CreateRoom creates a new chat room
+    rpc CreateRoom(CreateRoomRequest) returns (CreateRoomResponse) {
+        option (google.api.http) = {
+            post: "/rooms"
+            body: "*"
+        };
+        option (gnostic.openapi.v3.operation) = {
+            summary: "Create a chat room"
+            operation_id: "CreateRoom"
+        };
+    };
+
+    // GetRooms is an extra endpoint, not in the assignment, to list the rooms with pagination.
+    rpc GetRooms(GetRoomsRequest) returns (GetRoomsResponse) {
+        option (google.api.http) = {
+            get: "/rooms"
+        };
+        option (gnostic.openapi.v3.operation) = {
+            summary: "List chat rooms"
+            operation_id: "GetRooms"
+        };
+    };
+
+    // SendMessage sends a message to a room identified by uuid
+    rpc SendMessage(SendMessageRequest) returns (SendMessageResponse) {
+        option (google.api.http) = {
+            post: "/rooms/{room_uuid}/messages"
+            body: "*"
+        };
+        option (gnostic.openapi.v3.operation) = {
+            summary: "Send a message to a room"
+            operation_id: "SendMessage"
+        };
+    };
+
+    // GetMessages gets messages from a room identified by uuid with pagination
+    rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse) {
+        option (google.api.http) = {
+            get: "/rooms/{room_uuid}/messages"
+        };
+        option (gnostic.openapi.v3.operation) = {
+            summary: "Get messages from a room"
+            operation_id: "GetMessages"
+        };
+    };
+}
+
+// CreateRoomRequest creates a message room
+message CreateRoomRequest {
+    string name = 1;
+    optional string description = 2;
+}
+
+// CreateRoomResponse returns the created room
+message CreateRoomResponse {
+    Room room = 1;
+}
+
+// GetRoomsRequest lists message rooms with pagination
+message GetRoomsRequest {
+    optional int32 limit = 1;
+    optional OrderBy order_by = 2;
+    optional string cursor = 3;
+
+    message OrderBy {
+        OrderDirection direction = 1;
+        OrderByField field = 2;
+
+         enum OrderByField {
+            CREATED_AT = 0;
+            UUID = 1;
+        }
+    }
+}
+
+// GetRoomsResponse returns a list of rooms with pagination info
+message GetRoomsResponse {
+    repeated Room rooms = 1;
+    CursorMetadata cursor_metadata = 2;
+}
+
+// SendMessageRequest sends a message to a room identified by uuid or name
+message SendMessageRequest {
+    string room_uuid = 1;
+    string name = 2;
+    string content = 3;
+}
+
+// SendMessageResponse returns the uuid and timestamp of the sent message
+message SendMessageResponse {
+    string message_uuid = 1;
+    google.protobuf.Timestamp created_at = 2;
+}
+
+
+// GetMessagesRequest gets messages from a room identified by uuid or name with pagination
+message GetMessagesRequest {
+    string room_uuid = 1;
+    optional int32 limit = 2;
+    optional OrderBy order_by = 3;
+    optional string cursor = 4;
+
+    message OrderBy {
+        OrderDirection direction = 1;
+        OrderByField field = 2;
+
+         enum OrderByField {
+            CREATED_AT = 0;
+            UUID = 1;
+        }
+    }
+}
+
+// GetMessagesResponse returns a list of messages with pagination info
+message GetMessagesResponse {
+    repeated Message messages = 1;
+    CursorMetadata cursor_metadata = 2;
+}
+
+// Message represents a chat message in a room
+message Message {
+    string uuid = 1;
+    string name = 2;
+    string content = 3;
+    google.protobuf.Timestamp created_at = 4;
+}
+
+// Room represents a chat room with a unique uuid, name, number, optional description, and creation timestamp
+message Room {
+    string uuid = 1;
+    string name = 2;
+    optional string description = 3;
+    google.protobuf.Timestamp created_at = 4;
+}
+
+// CursorMetadata is used for pagination info in list responses
+message CursorMetadata {
+    string next_cursor = 1;
+    int32 current_page = 3;
+    int32 total_pages = 4;
+    int32 total_items = 5;
+}
+
+// OrderDirection is an enum for specifying the direction in which to order results.
+enum OrderDirection {
+    DESC = 0; // Decending is first and by consequence the default purely because of the requirement to produce the latest 20 messages in the assignment
+    ASC = 1;
+}

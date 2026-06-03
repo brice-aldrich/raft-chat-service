@@ -1,0 +1,77 @@
+version: "3"
+
+tasks:
+  lint:
+    desc: Lints the code with golangci-lint
+    silent: true
+    cmds:
+      - golangci-lint run ./...
+
+  test:
+    desc: Runs both the unit and integration tests.
+    silent: true
+    cmds:
+      - task: test:intg
+      - task: test:unit
+
+  test:intg:
+    desc: Runs the integration tests.
+    silent: true
+    cmds:
+      - go test -v -run=Intg ./intg_tests/...
+
+  test:unit:
+    desc: Runs the unit tests.
+    silent: true
+    cmds:
+      - go test -v -run=Unit -cover ./...
+
+  gen:
+    desc: "Generate all code artifacts"
+    deps:
+      - gen:ent
+      - gen:proto
+      - gen:openapi
+
+  gen:proto:
+    desc: Generate Go client/server stubs and gRPC-gateway from proto definitions
+    silent: true
+    cmds:
+      - echo "Generating proto code..."
+      - buf generate
+      - echo "Proto code generated successfully"
+
+  gen:openapi:
+    desc: Generate OpenAPI v3 spec in YAML and Go REST client from proto definitions
+    silent: true
+    cmds:
+      - echo "Generating OpenAPI v3 spec..."
+      - buf generate --template buf.gen.openapi.yaml
+      - echo "Generating Go REST client..."
+      - mkdir -p gen/rest/chat
+      - oapi-codegen -generate types,client -package chat -response-type-suffix HTTPResponse -o gen/rest/chat/chat.gen.go openapi/openapi.yaml
+      - echo "Generating HTML docs..."
+      - mkdir -p docs
+      - openapi-generator generate -i openapi/openapi.yaml -g html2 -o docs --skip-validate-spec
+      - echo "OpenAPI v3 spec and Go REST client generated successfully"
+
+  gen:ent:
+    desc: "Generate Ent code from schema definitions"
+    silent: true
+    cmds:
+      - echo "Generating Ent code..."
+      - go run --mod=mod entgo.io/ent/cmd/ent generate ./ent/schema --feature versioned-migration
+      - echo "Ent code generated successfully"
+
+  migrate:
+    desc: "Create a new Atlas SQL migration from the Ent schema for SQLite"
+    silent: true
+    vars:
+      NAME: '{{.NAME | default "migration"}}'
+    cmds:
+      - echo "Creating migration {{.NAME}}..."
+      - atlas migrate diff {{.NAME}}
+        --dir "file://ent/migrate/migrations"
+        --to "ent://ent/schema"
+        --dev-url "sqlite://file?mode=memory&_fk=1"
+      - echo "Migration created successfully"

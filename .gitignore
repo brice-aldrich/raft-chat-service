@@ -1,0 +1,5 @@
+bin
+.DS_STORE
+testdata
+.openapi-generator
+.openapi-generator-ignore

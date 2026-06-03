@@ -1,0 +1,272 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: Chat API
+    description: Chat is the gRPC service definition for the chat service.
+    version: 0.0.1
+paths:
+    /rooms:
+        get:
+            tags:
+                - Chat
+            summary: List chat rooms
+            description: GetRooms is an extra endpoint, not in the assignment, to list the rooms with pagination.
+            operationId: GetRooms
+            parameters:
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: orderBy.direction
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: orderBy.field
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetRoomsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - Chat
+            summary: Create a chat room
+            description: CreateRoom creates a new chat room
+            operationId: CreateRoom
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateRoomRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CreateRoomResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /rooms/{roomUuid}/messages:
+        get:
+            tags:
+                - Chat
+            summary: Get messages from a room
+            description: GetMessages gets messages from a room identified by uuid with pagination
+            operationId: GetMessages
+            parameters:
+                - name: roomUuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: orderBy.direction
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: orderBy.field
+                  in: query
+                  schema:
+                    type: integer
+                    format: enum
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetMessagesResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+        post:
+            tags:
+                - Chat
+            summary: Send a message to a room
+            description: SendMessage sends a message to a room identified by uuid
+            operationId: SendMessage
+            parameters:
+                - name: roomUuid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SendMessageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SendMessageResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+components:
+    schemas:
+        CreateRoomRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+            description: CreateRoomRequest creates a message room
+        CreateRoomResponse:
+            type: object
+            properties:
+                room:
+                    $ref: '#/components/schemas/Room'
+            description: CreateRoomResponse returns the created room
+        CursorMetadata:
+            type: object
+            properties:
+                nextCursor:
+                    type: string
+                currentPage:
+                    type: integer
+                    format: int32
+                totalPages:
+                    type: integer
+                    format: int32
+                totalItems:
+                    type: integer
+                    format: int32
+            description: CursorMetadata is used for pagination info in list responses
+        GetMessagesResponse:
+            type: object
+            properties:
+                messages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Message'
+                cursorMetadata:
+                    $ref: '#/components/schemas/CursorMetadata'
+            description: GetMessagesResponse returns a list of messages with pagination info
+        GetRoomsResponse:
+            type: object
+            properties:
+                rooms:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Room'
+                cursorMetadata:
+                    $ref: '#/components/schemas/CursorMetadata'
+            description: GetRoomsResponse returns a list of rooms with pagination info
+        GoogleProtobufAny:
+            type: object
+            properties:
+                '@type':
+                    type: string
+                    description: The type of the serialized message.
+            additionalProperties: true
+            description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+        Message:
+            type: object
+            properties:
+                uuid:
+                    type: string
+                name:
+                    type: string
+                content:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: Message represents a chat message in a room
+        Room:
+            type: object
+            properties:
+                uuid:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: Room represents a chat room with a unique uuid, name, number, optional description, and creation timestamp
+        SendMessageRequest:
+            type: object
+            properties:
+                roomUuid:
+                    type: string
+                name:
+                    type: string
+                content:
+                    type: string
+            description: SendMessageRequest sends a message to a room identified by uuid or name
+        SendMessageResponse:
+            type: object
+            properties:
+                messageUuid:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: SendMessageResponse returns the uuid and timestamp of the sent message
+        Status:
+            type: object
+            properties:
+                code:
+                    type: integer
+                    description: The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code].
+                    format: int32
+                message:
+                    type: string
+                    description: A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
+                details:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/GoogleProtobufAny'
+                    description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
+            description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
+tags:
+    - name: Chat

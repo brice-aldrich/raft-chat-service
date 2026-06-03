@@ -1,0 +1,16 @@
+version: v2
+inputs:
+  - directory: proto
+plugins:
+  - local: protoc-gen-go
+    out: gen/grpc/chat
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-go-grpc
+    out: gen/grpc/chat
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-grpc-gateway
+    out: gen/grpc/chat
+    opt:
+      - paths=source_relative
